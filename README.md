@@ -49,5 +49,28 @@ This project is suitable for:
 
 ## 📥 Clone the Repository
 
-```bash
 git clone https://github.com/daemonunit42/simple-shooping.git
+
+##▶️ Run the Project
+cd simple-shooping
+pip install django
+python manage.py makemigrations
+python manage.py migrate
+python manage.py createsuperuser   # optional
+python manage.py runserver
+
+
+Open in browser:
+
+http://127.0.0.1:8000/
+
+## 🔐 Admin Panel
+http://127.0.0.1:8000/admin/
+
+
+From the admin panel, products can be added, edited, or deleted along with images and pricing.
+
+## 📌 Final Note
+
+This project is built for learning and demonstration purposes.
+It helps beginners understand how Django works with frontend technologies in a real-world-style application.
