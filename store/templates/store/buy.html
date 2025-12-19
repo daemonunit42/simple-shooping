@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buy Product - HYDRA.net</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1f1c2c, #928dab);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            width: 360px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-align: center;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        .container:hover {
+            transform: translateY(-8px);
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #ffffff;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            border-radius: 15px;
+            box-shadow: 0px 4px 12px rgba(255, 255, 255, 0.2);
+        }
+
+        .price {
+            font-size: 1.5rem;
+            color: #00ffcc;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        .quantity {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 25px 0;
+        }
+
+        .quantity input {
+            width: 60px;
+            height: 45px;
+            text-align: center;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .quantity button {
+            background: #00b894;
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .quantity button:hover {
+            background: #019874;
+        }
+
+        .buy-btn {
+            width: 100%;
+            padding: 14px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(40, 167, 69, 0.4);
+        }
+
+        .buy-btn:hover {
+            background: #1e7e34;
+        }
+
+        .error-message {
+            color: #ff4d4d;
+            font-size: 1rem;
+            margin-top: 10px;
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Product Name</h2>
+        <img src="/media/product-image.jpg" alt="Product Image" class="product-image">
+        <p class="price">$99.99</p>
+
+        <div class="quantity">
+            <button onclick="changeQuantity(-1)">-</button>
+            <input type="number" id="quantity" value="1" min="1" max="99">
+            <button onclick="changeQuantity(1)">+</button>
+        </div>
+
+        <p class="error-message" id="error-message">Quantity must be at least 1!</p>
+
+        <button class="buy-btn" onclick="buyNow()">Buy Now</button>
+    </div>
+
+    <script>
+        function changeQuantity(change) {
+            const qtyInput = document.getElementById("quantity");
+            let current = parseInt(qtyInput.value);
+            let newQty = current + change;
+            if (newQty >= 1 && newQty <= 99) {
+                qtyInput.value = newQty;
+                document.getElementById("error-message").style.display = "none";
+            } else if (newQty < 1) {
+                document.getElementById("error-message").style.display = "block";
+            }
+        }
+
+        function buyNow() {
+            let qty = parseInt(document.getElementById("quantity").value);
+            if (qty < 1) {
+                document.getElementById("error-message").style.display = "block";
+            } else {
+                alert("Proceeding to checkout with quantity: " + qty);
+                // Redirect to your checkout logic
+            }
+        }
+    </script>
+</body>
+
+</html>

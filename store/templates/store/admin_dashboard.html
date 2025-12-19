@@ -1,0 +1,239 @@
+<!-- store/templates/store/admin_dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HYDRA Admin Dashboard</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        .dashboard-wrapper {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 40px;
+        }
+
+        .card h2 {
+            margin-bottom: 15px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .product-list,
+        .user-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .item-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            background-color: #fff;
+        }
+
+        .item-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .item-actions {
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .edit-btn,
+        .delete-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .edit-btn {
+            background-color: #007bff;
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+        }
+
+        .image-preview {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            margin-top: 10px;
+            border-radius: 8px;
+        }
+
+        .admin-info {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #555;
+        }
+
+        .no-items {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <h1>HYDRA Admin Dashboard</h1>
+
+        <!-- Admin Info -->
+        <div class="admin-info">
+            {% if request.user.is_authenticated %}
+                <p><strong>Logged in as:</strong> {{ request.user.username }}</p>
+                <p><strong>Email:</strong> {{ request.user.email }}</p>
+                <p><strong>User ID:</strong> {{ request.user.id }}</p>
+            {% else %}
+                <p>You are not logged in.</p>
+            {% endif %}
+        </div>
+
+        <!-- Add Product Form -->
+        <div class="card">
+            <h2>Add Product</h2>
+            <form id="addProductForm" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="text" name="name" placeholder="Product Name" required>
+                <input type="number" name="price" step="0.01" placeholder="Price" required>
+                <input type="file" name="image" id="productImage" required>
+                <img id="imagePreview" src="{% static 'images/no-image.png' %}" class="image-preview" alt="Preview">
+                <button type="submit">Add Product</button>
+            </form>
+        </div>
+
+        <!-- Product List -->
+        <div class="card">
+            <h2>All Products</h2>
+            <div class="product-list">
+                {% for product in products %}
+                <div class="item-card">
+                    <img class="product-image" src="{{ product.image.url }}" alt="{{ product.name }}">
+                    <strong>{{ product.name }}</strong>
+                    <p>₹{{ product.price }}</p>
+                    <div class="item-actions">
+                        <a href="{% url 'edit_product' product.id %}" class="edit-btn">Edit</a>
+                        <a href="{% url 'delete_product' product.id %}" class="delete-btn" onclick="return confirm('Delete this product?');">Delete</a>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="no-items">No products found.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- User List -->
+        <div class="card">
+            <h2>All Registered Users</h2>
+            <div class="user-list">
+                {% for user in users %}
+                <div class="item-card">
+                    <strong>👤 {{ user.username }}</strong>
+                    <p>📧 {{ user.email }}</p>
+                    <p>🆔 ID: {{ user.id }}</p>
+                </div>
+                {% empty %}
+                <p class="no-items">No users registered yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Image Preview
+        const imageInput = document.getElementById("productImage");
+        const imagePreview = document.getElementById("imagePreview");
+
+        imageInput.addEventListener("change", function () {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    imagePreview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // AJAX Product Submit
+        document.getElementById("addProductForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            fetch("{% url 'add_product' %}", {
+                method: "POST",
+                body: formData,
+                headers: {
+                    "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                alert(data.message || "Product added successfully!");
+                if (data.success) {
+                    window.location.reload();
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Error occurred.");
+            });
+        });
+
+        // Fallback for broken product images
+        document.querySelectorAll(".product-image").forEach(img => {
+            img.onerror = function () {
+                this.src = "{% static 'images/no-image.png' %}";
+            };
+        });
+    </script>
+</body>
+</html>

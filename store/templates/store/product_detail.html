@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ product.name }} | HydraShop</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f7f8fa;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: #fff;
+            border-radius: 12px;
+            display: flex;
+            padding: 40px;
+            gap: 30px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .product-image {
+            width: 400px;
+            height: auto;
+            border-radius: 12px;
+        }
+
+        .product-details {
+            flex: 1;
+        }
+
+        .product-details h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .product-details p.description {
+            font-size: 16px;
+            color: #444;
+            margin-bottom: 20px;
+        }
+
+        .product-price {
+            font-size: 24px;
+            color: #27ae60;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .product-extra {
+            margin-bottom: 20px;
+            color: #666;
+        }
+
+        .btns {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btns form {
+            display: inline;
+        }
+
+        .btns button {
+            background-color: #2c3e50;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .btns button:hover {
+            background-color: #1abc9c;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .back-link a {
+            color: #333;
+            text-decoration: none;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+
+    <div class="product-details">
+        <h1>{{ product.name }}</h1>
+        <p class="description">{{ product.description }}</p>
+
+        <div class="product-price">₹{{ product.price }}</div>
+
+        <div class="product-extra">
+            {% if product.stock > 0 %}
+                <strong>Stock:</strong> {{ product.stock }} available <br>
+            {% else %}
+                <strong style="color: red;">Out of Stock</strong><br>
+            {% endif %}
+            {% if product.offer %}
+                <strong>Offer:</strong> {{ product.offer }}% off!<br>
+            {% endif %}
+            {% if product.rating %}
+                <strong>Rating:</strong> ⭐ {{ product.rating }}/5
+            {% endif %}
+        </div>
+
+        <div class="btns">
+            <form method="POST" action="{% url 'add_to_cart' product.id %}">
+                {% csrf_token %}
+                <button type="submit">Add to Cart</button>
+            </form>
+            <form method="GET" action="{% url 'buy_now' product.id %}">
+                <button type="submit">Buy Now</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="back-link">
+    <a href="{% url 'home' %}">&larr; Back to Home</a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+:root {
+    --light-bg: #ffffff;
+    --light-text: #000000;
+    --light-accent: #000000;
+    --light-secondary: #666666;
+    --dark-bg: #121212;
+    --dark-text: #ffffff;
+    --dark-accent: #ffffff;
+    --dark-secondary: #aaaaaa;
+    --transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.content-boxes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    padding: 60px 40px;
+}
+
+.content-box {
+    background: var(--light-bg);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+}
+
+.content-box img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.box-content {
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.box-title {
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+}
+
+.box-description {
+    color: var(--light-secondary);
+    margin-bottom: 15px;
+    flex: 1;
+}
+
+.box-btn {
+    align-self: center;
+    padding: 10px 20px;
+    background: var(--light-accent);
+    color: var(--light-bg);
+    border: none;
+    border-radius: 20px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.box-btn:hover {
+    background: #333;
+    color: white;
+}

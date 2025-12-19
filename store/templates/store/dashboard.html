@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f1115;
+            color: #ccc;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .dashboard-container {
+            display: flex;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: rgba(20, 20, 30, 0.9);
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.6);
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .sidebar h2 {
+            color: #ff6666;
+            margin-bottom: 30px;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar li {
+            margin: 20px 0;
+        }
+
+        .sidebar a {
+            text-decoration: none;
+            color: #aaa;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover {
+            color: #ff6666;
+        }
+
+        .dashboard-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .dashboard-content h1 {
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+
+        section {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.02);
+        }
+
+        section h2 {
+            color: #ff9999;
+            margin-bottom: 10px;
+        }
+
+        canvas {
+            width: 100%;
+            height: 300px;
+        }
+
+        .product-form input {
+            padding: 10px;
+            margin-right: 10px;
+            border: none;
+            background: #1c1f26;
+            color: #eee;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .product-form button {
+            padding: 10px 20px;
+            background: #ff6666;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .product-form button:hover {
+            background: #ff3333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: transparent;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: left;
+        }
+
+        th {
+            color: #eee;
+        }
+
+        a {
+            color: #58a6ff;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        @media screen and (max-width: 768px) {
+            .dashboard-container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <h2>☁ Admin Panel</h2>
+            <ul>
+                <li><a href="#">📊 Dashboard</a></li>
+                <li><a href="#add-product">➕ Add Product</a></li>
+                <li><a href="#product-list">🗂️ Manage Products</a></li>
+                <li><a href="#analytics">📈 Analytics</a></li>
+            </ul>
+        </aside>
+        
+        <main class="dashboard-content">
+            <h1>Welcome, Admin 🛠️</h1>
+            
+            <!-- Analytics -->
+            <section id="analytics" class="analytics">
+                <h2>📈 Sales Overview</h2>
+                <canvas id="salesChart"></canvas>
+            </section>
+
+            <!-- Add Product Form -->
+            <section id="add-product" class="product-form">
+                <h2>➕ Add Product</h2>
+                <form id="productForm" method="POST" action="{% url 'add_product' %}">
+                    {% csrf_token %}
+                    <input type="text" name="name" id="name" placeholder="Product Name" required>
+                    <input type="number" name="price" id="price" placeholder="Price" required>
+                    <button type="submit">Add Product</button>
+                </form>
+            </section>
+
+            <!-- Product List -->
+            <section id="product-list" class="product-list">
+                <h2>🗂️ Product List</h2>
+                <table>
+                    <thead>
+                        <tr><th>Name</th><th>Price</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="productList">
+                        {% for product in products %}
+                        <tr>
+                            <td>{{ product.name }}</td>
+                            <td>${{ product.price }}</td>
+                            <td>
+                                <a href="{% url 'edit_product' product.id %}">✏️ Edit</a> |
+                                <a href="{% url 'delete_product' product.id %}" onclick="return confirm('Are you sure?')">🗑️ Delete</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3">😢 No products available.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Sales Revenue',
+                        data: [1200, 1900, 3000, 5000, 4200, 6100],
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                        tension: 0.4,
+                        fill: true,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ccc'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#ccc'
+                            },
+                            grid: {
+                                color: 'rgba(255,255,255,0.05)'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#ccc'
+                            },
+                            grid: {
+                                color: 'rgba(255,255,255,0.05)'
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Your Cart - HYDRA.net{% endblock %}
+
+{% block content %}
+<h1 class="cart-title">Your Cart 🛒</h1>
+
+{% if not user.is_authenticated %}
+<div class="login-prompt">
+    <p>Please <a href="{% url 'login' %}">login</a> to access your cart.</p>
+</div>
+{% elif cart_items %}
+<div class="cart-container glassy-bg">
+    <div class="cart-table-wrapper">
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Image</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                    <th>Buy</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart_items %}
+                <tr data-id="{{ item.id }}" data-price="{{ item.product.price }}">
+                    <td title="{{ item.product.description|truncatewords:20 }}">
+                        {{ item.product.name }}
+                    </td>
+                    <td>
+                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="product-thumb">
+                    </td>
+                    <td>
+                        <form action="{% url 'update_cart' item.id %}" method="POST" class="cart-form">
+                            {% csrf_token %}
+                            <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="cart-input">
+                            <button type="submit" class="update-btn" disabled>⟳</button>
+                        </form>
+                    </td>
+                    <td>${{ item.product.price }}</td>
+                    <td class="item-total">${{ item.total_price }}</td>
+                    <td>
+                        <form action="{% url 'buy_now' item.product.id %}" method="POST">
+                            {% csrf_token %}
+                            <button type="submit" class="buy-now-btn">Buy Now</button>
+                        </form>
+                    </td>
+                    <td>
+                        <a href="{% url 'remove_from_cart' item.id %}" class="remove-btn"
+                           onclick="return confirm('Remove {{ item.product.name }} from cart?')">✖</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="cart-footer">
+        <p class="total">Total: <span id="total-price">${{ total_price }}</span></p>
+        <a href="{% url 'checkout' %}" class="checkout-btn">Checkout →</a>
+    </div>
+</div>
+{% else %}
+<div class="empty-cart">
+    <img src="{% static 'images/empty-cart.png' %}" alt="Empty Cart" class="empty-cart-img">
+    <p class="empty-cart-text">Your cart is feeling lonely 😢</p>
+    <a href="{% url 'home' %}" class="shop-now-btn">Return to Shop</a>
+</div>
+{% endif %}
+
+<!-- ✅ CSS Styling -->
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        background: #0f0f0f;
+    }
+
+    .cart-title {
+        font-size: 2.5rem;
+        margin: 30px 0 20px;
+        text-align: center;
+        color: #fff;
+    }
+
+    .cart-container {
+        padding: 30px;
+        border-radius: 15px;
+        margin: auto;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        width: 95%;
+        max-width: 1200px;
+        color: #fff;
+    }
+
+    .cart-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+
+    .cart-table th, .cart-table td {
+        padding: 14px;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        text-align: center;
+    }
+
+    .product-thumb {
+        width: 70px;
+        height: 70px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .cart-input {
+        width: 60px;
+        padding: 6px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        text-align: center;
+    }
+
+    .update-btn {
+        padding: 5px 10px;
+        margin-left: 5px;
+        border: none;
+        background: #00adb5;
+        color: white;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .buy-now-btn {
+        background: linear-gradient(135deg, #ff6b6b, #f06595);
+        color: white;
+        padding: 8px 14px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .buy-now-btn:hover {
+        background: linear-gradient(135deg, #d6336c, #a61e4d);
+    }
+
+    .remove-btn {
+        color: #ff4d4d;
+        font-size: 20px;
+        text-decoration: none;
+    }
+
+    .remove-btn:hover {
+        color: #ff1a1a;
+    }
+
+    .cart-footer {
+        text-align: right;
+    }
+
+    .total {
+        font-size: 1.3rem;
+        font-weight: bold;
+    }
+
+    .checkout-btn {
+        padding: 12px 24px;
+        background: linear-gradient(to right, #00c6ff, #0072ff);
+        color: white;
+        font-weight: bold;
+        border-radius: 8px;
+        text-decoration: none;
+    }
+
+    .checkout-btn:hover {
+        background: linear-gradient(to right, #0072ff, #00c6ff);
+    }
+
+    .empty-cart {
+        text-align: center;
+        padding: 60px;
+        color: #ccc;
+    }
+
+    .empty-cart-img {
+        width: 220px;
+        margin-bottom: 20px;
+    }
+
+    .empty-cart-text {
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+    }
+
+    .shop-now-btn {
+        padding: 10px 20px;
+        background-color: #00adb5;
+        color: white;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+
+    .shop-now-btn:hover {
+        background-color: #008891;
+    }
+
+    .login-prompt {
+        background: rgba(0,0,0,0.3);
+        color: #fff;
+        padding: 30px;
+        text-align: center;
+        border-radius: 10px;
+        margin: 50px auto;
+        max-width: 600px;
+    }
+
+    .login-prompt a {
+        color: #00adb5;
+        font-weight: bold;
+    }
+</style>
+
+<!-- ✅ JavaScript Interactivity -->
+<script>
+    document.querySelectorAll(".cart-input").forEach(input => {
+        input.addEventListener("input", function () {
+            const updateBtn = this.closest("form").querySelector(".update-btn");
+            updateBtn.disabled = (this.value == this.defaultValue);
+
+            const row = this.closest("tr");
+            const price = parseFloat(row.dataset.price);
+            const quantity = parseInt(this.value);
+            const totalCell = row.querySelector(".item-total");
+
+            if (!isNaN(price) && !isNaN(quantity)) {
+                totalCell.textContent = "$" + (price * quantity).toFixed(2);
+            }
+
+            updateTotal();
+        });
+    });
+
+    function updateTotal() {
+        let total = 0;
+        document.querySelectorAll(".item-total").forEach(cell => {
+            total += parseFloat(cell.textContent.replace("$", "")) || 0;
+        });
+        document.getElementById("total-price").textContent = "$" + total.toFixed(2);
+    }
+</script>
+{% endblock %}
